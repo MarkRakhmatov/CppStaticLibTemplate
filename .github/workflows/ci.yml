@@ -145,7 +145,7 @@ jobs:
         -G "${{matrix.generator}}"
         -DCMAKE_CXX_COMPILER=${{ matrix.cpp_compiler }}
         -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
-        -D${{ env.PROJECT_NAME }}_ENABLE_CODE_ANALYSIS=ON
+        -D${{ env.PROJECT_NAME }}_ENABLE_CODE_ANALYSIS:BOOL=${{ matrix.build_type == 'Debug' }}
         -D${{ env.PROJECT_NAME }}_BUILD_TESTS=ON
         -D${{ env.PROJECT_NAME }}_ENABLE_COVERAGE:BOOL=${{ matrix.build_type == 'Debug' }}
         -D${{ env.PROJECT_NAME }}_BUILD_FUZZ_TESTS:BOOL=${{ matrix.cpp_compiler == env.CLANG_COMPILER && matrix.build_type == 'Debug' }}
@@ -220,7 +220,7 @@ jobs:
         cpack -C ${{matrix.build_type}} -G ${{matrix.package_generator}}
 
     - name: Upload package artifact
-      if: matrix.package_generator != ''
+      if: ${{ github.ref_name == 'main' && github.event_name == 'push' && matrix.package_generator != ''}}
       uses: actions/upload-artifact@v7
       with:
         name: "package-${{matrix.os}}-${{matrix.cpp_compiler}}-${{matrix.build_type}}-${{matrix.generator}}"
