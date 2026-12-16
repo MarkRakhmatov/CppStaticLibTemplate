@@ -1,7 +1,7 @@
 #ifndef CPP_STATIC_LIB_HPP
 #define CPP_STATIC_LIB_HPP
 
-#include <string>
+#include <string_view>
 
 /*! \mainpage CppStaticLib
  *
@@ -25,7 +25,7 @@ namespace csl {
    *  \callgraph
    *  \callergraph
    */
-  std::string getString();
+  std::string_view getString();
 
   /*! \brief Example compile time factorial function
    *

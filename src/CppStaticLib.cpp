@@ -1,4 +1,4 @@
-#include <string>
+#include <string_view>
 #include "CppStaticLib/CppStaticLib.hpp"
 
 
@@ -11,7 +11,7 @@ namespace csl {
    */
   constexpr int gMaxIntFactorialInput = 12;
 
-  std::string getString() { return "cpp static lib example"; }
+  std::string_view getString() { return "cpp static lib example"; }
 
   int factorial(int input) noexcept {
     if (input > gMaxIntFactorialInput) {
