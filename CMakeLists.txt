@@ -8,9 +8,22 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 project(
   CppStaticLib
-  VERSION 0.1.1
   LANGUAGES CXX
   DESCRIPTION "C++ 23 static library template"
+)
+
+set(${PROJECT_NAME}_PROJECT_VERSION
+    "v0.0.1"
+    CACHE STRING "Project version"
+)
+string(REGEX REPLACE "^[vV]" "" ${PROJECT_NAME}_PROJECT_VERSION
+                     "${${PROJECT_NAME}_PROJECT_VERSION}"
+)
+
+project(
+  ${PROJECT_NAME}
+  VERSION "${${PROJECT_NAME}_PROJECT_VERSION}"
+  LANGUAGES CXX
 )
 
 option(${PROJECT_NAME}_BUILD_TESTS "Build test" OFF)
