@@ -242,7 +242,7 @@ jobs:
         cpack -C ${{matrix.build_type}} -G ${{matrix.package_generator}}
 
     - name: Upload package artifact
-      # if: ${{ github.ref_name == 'main' && github.event_name == 'push' && matrix.package_generator != ''}}
+      if: ${{ github.ref_name == 'main' && github.event_name == 'push' && matrix.package_generator != ''}}
       uses: actions/upload-artifact@v7
       with:
         name: "package-${{matrix.os}}-${{matrix.cpp_compiler}}-${{matrix.build_type}}-${{matrix.generator}}"
@@ -257,7 +257,7 @@ jobs:
 
   tag_and_release:
     name: Tag and release
-    # if: ${{ github.ref_name == 'main' && github.event_name == 'push'}}
+    if: ${{ github.ref_name == 'main' && github.event_name == 'push'}}
     runs-on: ubuntu-24.04
     needs: [prepare_new_version, build]
     permissions:
@@ -267,13 +267,30 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
+    - uses: ./.github/tag
+      id: create_tag
+      if: ${{ needs.prepare_new_version.outputs.version != needs.prepare_new_version.outputs.previous_tag }}
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+        version: ${{ needs.prepare_new_version.outputs.version }}
+
     - uses: actions/download-artifact@v8
       with:
         pattern: package-*
         path: packages
 
+    - name: Publish Tagged Release
+      uses: softprops/action-gh-release@v3
+      if: ${{ needs.prepare_new_version.outputs.version != needs.prepare_new_version.outputs.previous_tag }}
+      with:
+        name: ${{ needs.prepare_new_version.outputs.version }}
+        tag_name: ${{ needs.prepare_new_version.outputs.version }}
+        generate_release_notes: true
+        files: |
+          packages/*/*-*-*.*
+
     - name: Cleanup temporary artifact
-       if: always()
-       uses: geekyeggo/delete-artifact@v5
-       with:
-         name: package-*
+      if: always()
+      uses: geekyeggo/delete-artifact@v5
+      with:
+        name: package-*
