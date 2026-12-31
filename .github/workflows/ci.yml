@@ -263,6 +263,7 @@ jobs:
     permissions:
       # permission required to create tag
       contents: write
+      actions: write
     steps:
     - uses: actions/checkout@v7
 
